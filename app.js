@@ -29,7 +29,7 @@ app.get("/categoria", (req, res) => {
 app.get("/productos/:categoria/:id", (req, res) => {
     const categoria = req.params.categoria;
     const id = req.params.id;
-
+//Nuevos endpoint
     res.send(`Producto ${id} de la categoría ${categoria}`);
 });
 
