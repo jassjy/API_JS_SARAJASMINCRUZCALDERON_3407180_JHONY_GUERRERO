@@ -12,7 +12,7 @@ const puerto = process.env.PORT || 3000;
 // ----------------------
 
 // Producto
-// Prueba: http://localhost:3000/productos?categoria=tecnologia&id=10
+// Prueba: http://localhost:3030/productos?categoria=tecnologia&id=10
 
 app.get("/productos", (req, res) => {
 
@@ -37,7 +37,7 @@ app.get("/libros", (req, res) => {
 
 
 // Buscar
-// Prueba: http://localhost:3000/buscar?categoria=tecnologia&marca=sony&fecha=2026-07-29
+// Prueba: http://localhost:3030/buscar?categoria=tecnologia&marca=sony&fecha=2026-07-29
 
 app.get("/buscar", (req, res) => {
 
