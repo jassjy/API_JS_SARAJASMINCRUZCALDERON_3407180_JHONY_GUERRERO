@@ -1,5 +1,5 @@
 const express = require ("express") //CJS
-import "dotenv/config";
+require("dotenv").config();
 
 const app = express();
 const puerto = process.env.PORT || 3000;
@@ -25,7 +25,7 @@ app.get("/productos", (req, res) => {
 
 
 // Libro
-// Prueba: http://localhost:3000/libros?isbn=978958000001
+// Prueba: http://localhost:3030/libros?isbn=978958000001
 
 app.get("/libros", (req, res) => {
 
@@ -124,8 +124,8 @@ app.listen(puerto, () => {
 //Pruebas de las nuevas rutas:
 //aolo si es necesario
 
-`http://localhost:3000/listacategorias`
-`http://localhost:3000/aprendices`
+`http://localhost:3030/listacategorias`
+
 
 
 // Los parámetros de consulta (req.query) sirven para enviar información
