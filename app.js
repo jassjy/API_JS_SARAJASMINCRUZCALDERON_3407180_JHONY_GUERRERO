@@ -47,6 +47,31 @@ app.get('/usuario/:id', (req, res) => {
 });
 
 
+// Endpoint 2: Obtener usuario por registro (GET)
+//Como ejemplo para mostrar cómo se pueden pasar parámetros de consulta en la URL, se implementa este endpoint que recibe nombre y email como parámetros de consulta. 
+//http://localhost:3000/usuario?nombre=Sara&email=s4nsy150@gmail.com
+app.get('/usuario', (req, res) => {
+    const { nombre, email } = req.query;
+
+    if (nombre && email) {
+        res.status(200).json({
+            "estado": "éxito",        
+
+            "usuario": {
+                "nombre": nombre,
+                "email": email
+            }
+        });
+    } else {
+        res.status(400).json({
+            "estado": "error",
+
+            "mensaje": "Debes proporcionar nombre y email como parámetros de consulta"
+        });
+    }
+});
+
+
 // Endpoint 2: Actualizar usuario (PUT)
 app.put('/usuario/:id', (req, res) => {
     const id = req.params.id;
@@ -113,3 +138,4 @@ app.delete('/usuario/:id', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor: is http://localhost:${PORT}`);
 });
+
