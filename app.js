@@ -1,139 +1,105 @@
 const express = require("express");
 const app = express();
+const fs = require("fs");
+const path = require("path");
 
-// Configuración de body-json
 app.use(express.json());
 
-const sistemaArchivos = require("fs");
-const ruta = require("path");
-
 const PORT = process.env.PORT || 3030;
-
-const rutaArchivoJson = ruta.join(__dirname, "aprendices.json");
+const rutaArchivo = path.join(__dirname, "aprendices.json");
 
 // Endpoint principal
 app.get("/", (req, res) => {
     res.send("Hola 3407180 del SENA");
 });
 
-
-// ENDPOINT PARA LISTAR APRENDICES
-
+// LISTAR todos los aprendices
 app.get("/api/aprendices", (req, res) => {
-
-    sistemaArchivos.readFile(
-        rutaArchivoJson,
-        "utf-8",
-        (error, datos) => {
-
-            if (error) {
-                return res.status(500).json({
-                    Error: "Error conexion bd."
-                });
-            }
-
-            const listaAprendices = JSON.parse(datos);
-
-            res.json(listaAprendices);
-        }
-    );
-});
-
-// ENDPOINT PARA ADICIONAR APRENDIZ
-
-
-app.post("/api/aprendices", (req, res) => {
-
-    // Capturar los datos enviados
-    const datosAprendiz = req.body;
-
-    sistemaArchivos.readFile(
-        rutaArchivoJson,
-        "utf-8",
-        (error, datos) => {
-
-            if (error) {
-                return res.status(500).json({
-                    Error: "Error conexion bd."
-                });
-            }
-
-            const listaAprendices = JSON.parse(datos);
-
-            // Agregar a la lista
-            listaAprendices.push(datosAprendiz);
-
-            // Escritura del archivo
-            sistemaArchivos.writeFile(
-                rutaArchivoJson,
-                JSON.stringify(listaAprendices, null, 2),
-                (error) => {
-
-                    if (error) {
-                        return res.status(500).json({
-                            Error: "No se puede registrar"
-                        });
-                    }
-
-                    res.status(201).json(datosAprendiz);
-                }
-            );
-        }
-    );
-});
-
-
-// ENDPOINT PARA EDITAR APRENDIZ
-
-app.put("/api/aprendices/:id", (req, res) => {
-
-    const id = parseInt(req.params.id);
-    const datosAprendiz = req.body;
-
-    sistemaArchivos.readFile(rutaArchivoJson, "utf-8", (error, datos) => {
-
+    fs.readFile(rutaArchivo, "utf-8", (error, data) => {
         if (error) {
-            return res.status(500).json({
-                Error: "Error conexion bd."
-            });
+            return res.status(500).json({ mensaje: "Error al leer datos" });
         }
-
-        const listaAprendices = JSON.parse(datos);
-
-        // Buscar el aprendiz
-        const aprendiz = listaAprendices.find(aprendiz => aprendiz.id === id);
-
-        if (!aprendiz) {
-            return res.status(404).json({
-                Error: "Aprendiz no encontrado"
-            });
-        }
-
-        // Actualizar datos
-        aprendiz.nombre = datosAprendiz.nombre;
-        aprendiz.apellido = datosAprendiz.apellido;
-        aprendiz.edad = datosAprendiz.edad;
-
-        // Guardar archivo
-        sistemaArchivos.writeFile(
-            rutaArchivoJson,
-            JSON.stringify(listaAprendices, null, 2),
-            (error) => {
-
-                if (error) {
-                    return res.status(500).json({
-                        Error: "No se puede actualizar"
-                    });
-                }
-
-                res.json(aprendiz);
-            }
-        );
+        const aprendices = JSON.parse(data);
+        res.json(aprendices);
     });
 });
 
+// CREAR un nuevo aprendiz
+app.post("/api/aprendices", (req, res) => {
+    const nuevoAprendiz = req.body;
 
+    fs.readFile(rutaArchivo, "utf-8", (error, data) => {
+        if (error) {
+            return res.status(500).json({ mensaje: "Error al leer datos" });
+        }
+
+        const aprendices = JSON.parse(data);
+        aprendices.push(nuevoAprendiz);
+
+        fs.writeFile(rutaArchivo, JSON.stringify(aprendices, null, 2), (error) => {
+            if (error) {
+                return res.status(500).json({ mensaje: "Error al guardar" });
+            }
+            res.status(201).json(nuevoAprendiz);
+        });
+    });
+});
+
+// EDITAR un aprendiz por ID
+app.put("/api/aprendices/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+    const datosActualizados = req.body;
+
+    fs.readFile(rutaArchivo, "utf-8", (error, data) => {
+        if (error) {
+            return res.status(500).json({ mensaje: "Error al leer datos" });
+        }
+
+        const aprendices = JSON.parse(data);
+        const index = aprendices.findIndex(a => a.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ mensaje: "Aprendiz no encontrado" });
+        }
+
+        aprendices[index] = { ...aprendices[index], ...datosActualizados };
+
+        fs.writeFile(rutaArchivo, JSON.stringify(aprendices, null, 2), (error) => {
+            if (error) {
+                return res.status(500).json({ mensaje: "Error al guardar" });
+            }
+            res.json(aprendices[index]);
+        });
+    });
+});
+
+// ELIMINAR un aprendiz por ID
+app.delete("/api/aprendices/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+
+    fs.readFile(rutaArchivo, "utf-8", (error, data) => {
+        if (error) {
+            return res.status(500).json({ mensaje: "Error al leer datos" });
+        }
+
+        const aprendices = JSON.parse(data);
+        const index = aprendices.findIndex(a => a.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ mensaje: "Aprendiz no encontrado" });
+        }
+
+        aprendices.splice(index, 1);
+
+        fs.writeFile(rutaArchivo, JSON.stringify(aprendices, null, 2), (error) => {
+            if (error) {
+                return res.status(500).json({ mensaje: "Error al guardar" });
+            }
+            res.json({ mensaje: "Aprendiz eliminado" });
+        });
+    });
+});
 
 app.listen(PORT, () => {
-    console.log(`Servidor http://localhost:${PORT}`);
+    console.log(`Servidor en http://localhost:${PORT}`);
 });
